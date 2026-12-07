@@ -27,10 +27,59 @@ export const Day6 = () => {
       distances[2][node] === distances[3][node],
   );
 
+  const edges = Object.entries(nodes)
+    .filter(([, connections]) => connections.length < 4)
+    .map(([nodeId]) => nodeId);
+
+  const length = Math.sqrt(Object.keys(nodes).length);
+  const grid: string[][] = Array.from({ length }, () => Array.from({ length }, () => ""));
+  const visited = new Set();
+  const coords: Record<string, [number, number]> = {};
+
+  for (let x = 0; x < length; x += 1) {
+    for (let y = 0; y < length; y += 1) {
+      if (x === 0 && y === 0) {
+        const topLeft = corners[0];
+        grid[x][y] = topLeft;
+        coords[topLeft] = [x, y];
+        visited.add(topLeft);
+        continue;
+      }
+      if (x === 0) {
+        const left = nodes[grid[x][y - 1]];
+        const found = left.find((id) => !visited.has(id) && edges.includes(id))!;
+        grid[x][y] = found;
+        coords[found] = [x, y];
+        visited.add(found);
+        continue;
+      }
+      if (y === 0) {
+        const found = nodes[grid[x - 1][y]].find((id) => !visited.has(id))!;
+        grid[x][y] = found;
+        coords[found] = [x, y];
+        visited.add(found);
+        continue;
+      }
+      const top = nodes[grid[x - 1][y]];
+      const left = nodes[grid[x][y - 1]];
+      const found = top.find((id) => !visited.has(id) && left.includes(id))!;
+      grid[x][y] = found;
+      coords[found] = [x, y];
+      visited.add(found);
+    }
+  }
+
+  const [x, y] = coords["1"];
+  const [a, b] = coords["2026"];
+
+  const part2 = `${a + (47 - x)},${b + (30 - y)}`;
+
   return (
     <div>
       <h2>Day 6</h2>
       Part 1: {part1}
+      <br />
+      Part 2: {part2}
     </div>
   );
 };
